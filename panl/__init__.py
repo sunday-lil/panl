@@ -4,7 +4,7 @@
 不内置任何绕过付费、绕过风控、破解提取码的逻辑。
 """
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 
 def _safe_streams() -> None:

@@ -7,7 +7,7 @@
 一个本地 CLI：丢进去一个分享链接，吐回**能直接下载的直链 + 必须携带的请求头**，顺带支持
 直接下载、导出 aria2/curl/wget 脚本、JSON 结构化输出。
 
-支持：阿里云盘 · 百度网盘 · 123 云盘 · 夸克网盘 · UC 网盘 · 蓝奏云 · 天翼云盘 · 115 网盘 ·
+支持：阿里云盘 · 百度网盘（含「我的网盘」直链）· 123 云盘 · 夸克网盘 · UC 网盘 · 蓝奏云 · 天翼云盘 · 115 网盘 ·
 腾讯微云（实验）· 迅雷云盘（实验）
 
 ```
@@ -22,7 +22,7 @@ python -m panl resolve "https://www.alipan.com/s/xxxx" --export aria2
 > (Referer / UA / Cookie). Ships a desktop GUI (Chromium `--app` window), a CLI, a small
 > web UI, share-transfer (`transfer`), and an overridable endpoint layer so a vendor
 > domain change never needs a code change. 36 offline tests, zero service dependency.
-> Supports: aliyun, baidu, 123pan, quark, uc, lanzou, 189 (tianyi), 115, weiyun, xunlei.
+> Supports: aliyun, baidu (+ own-drive), 123pan, quark, uc, lanzou, 189 (tianyi), 115, weiyun, xunlei.
 
 ---
 
@@ -242,6 +242,9 @@ python -m panl resolve "https://pan.baidu.com/s/1AbCdEf?pwd=1234" -p 1234
 
 # 夸克：列表 + 直链
 python -m panl resolve "https://pan.quark.cn/s/1a2b3c4d"
+
+# 百度：转存到自己网盘后取链（分享页不给 dlink 时用这个）
+python -m panl resolve "baidudisk:/密码型(解压密码：123).rar"
 
 # 一次多个
 python -m panl resolve "URL1" "URL2" "URL3" --json
