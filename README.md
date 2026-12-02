@@ -133,7 +133,32 @@ from panl.sign import dev_uid, locate_download_query
 q = locate_download_query(uid=你的uid, bduss="BDUSS 值")   # time=..&rand=..&devuid=..&cuid=..
 ```
 
-配合 `transfer` 转存到自己网盘后取链，可绕开分享 dlink 的限制（下一步接上）。
+### 0.4.1 分享拿不到直链？转存后走 `baidudisk`
+
+百度对非会员的分享页不再下发 `dlink`（点「下载」只会引导装客户端），
+但**转存到自己网盘后**，`/api/filemetas?dlink=1` 是会正常返回直链的。`panl` 为此提供了
+`baidudisk` provider：
+
+```bash
+# 1) 先在浏览器/客户端把分享存进自己网盘
+# 2) 用文件路径取链
+python -m panl resolve "baidudisk:/密码型(解压密码：123).rar"
+
+# 也支持网页 URL 形式
+python -m panl resolve "https://pan.baidu.com/disk/main#/index?path=%2F电影%2Fa.mp4"
+```
+
+实测结论（都是踩过的坑，别重复）：
+
+| 项 | 结论 |
+|---|---|
+| UA | `/api/filemetas` 与 dlink 下载**必须同一串** `netdisk;...`，否则 dlink 返回 `{"error_code":31362,"sign error"}` |
+| 并发 | 非会员 **4 连接上限**，`-t 5` 及以上所有分段失败（0 字节） |
+| 速度 | 单连接 ~80 KB/s，4 线程 110–170 KB/s，是**账号级限速**，叠不上去 |
+| 有效期 | dlink 8 小时，绑定 UA + Cookie + 账号 |
+
+配套的一键脚本在仓库外的 [`dl_baidu.py`](../../dl_baidu.py)：
+取链 + 交给 grabdown 分段下载。
 
 ## 0.5 怎么一眼认出「假工具站」
 
@@ -176,6 +201,7 @@ python -m panl endpoints reset                   # 回到内置默认
 | 123 云盘 123pan | ✅ | 否 | stable | `share/info` → `share/get` → `share/download/info` |
 | 蓝奏云 lanzou | ✅ | 否 | stable | 分享页 → `/fn` → `ajaxm.php?file=` |
 | 百度网盘 baidu | 部分（小文件） | ✅ BDUSS | stable | `/share/verify` → `/share/list` → 条目 `dlink` |
+| 百度网盘（我的网盘）baidudisk | 否 | ✅ BDUSS | experimental | `api/list` → `api/filemetas?dlink=1`（UA 必须 netdisk 串） |
 | 夸克 quark | 列表可以、下载要登录 | ✅ `__puus` | stable | `sharepage/token` → `detail` → `download` |
 | UC 网盘 uc | 同上（同构接口） | ✅ `__puus` | stable | 同上，域名换 `drive-pc.uc.cn` |
 | 天翼云盘 189 | 列表可以、下载要登录 | ✅ `COOKIE_LOGIN_USER` | stable | `getShareInfoByCode` → `listShareDir` → `getShareDownloadUrl` |

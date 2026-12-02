@@ -71,7 +71,10 @@ class BaiduProvider(Provider):
         if page.status == 404 or "页面不存在" in html or "链接出错了" in html:
             raise NotFound("分享不存在或已取消", detail=snippet(html))
         shareid = first([r'"shareid"\s*:\s*(\d+)', r'shareid=(\d+)'], html)
-        uk = first([r'"uk"\s*:\s*(\d+)', r'share_uk["\']?\s*[:=]\s*["\']?(\d+)'], html)
+        # 注意：页面里同时存在 "uk"（当前登录用户）和 "share_uk"（分享者）。
+        # 必须先匹配 share_uk，否则会拿错人，list 接口返回 errno=-7。
+        uk = first([r'"share_uk"\s*:\s*"?(\d+)', r'share_uk["\']?\s*[:=]\s*["\']?(\d+)',
+                    r'"uk"\s*:\s*(\d+)'], html)
         title = first([r"<title>([^<]{1,120})</title>"], html) or surl
 
         if not shareid or not uk:
@@ -103,7 +106,12 @@ class BaiduProvider(Provider):
                     raise PasswordRequired(f"提取码校验失败：{msg}")
                 if errno == -62:
                     raise ProviderError(f"触发访问频率限制：{msg}", detail=snippet(r.text))
-                raise ProviderError(f"提取码校验失败：{msg}", detail=snippet(r.text))
+                # 105 / 118：该分享不需要提取码（页面已带 shareid），
+                # 或提取码已由 BDCLND 生效。此时不该中断，继续走 list。
+                if errno in (105, 118):
+                    pass  # 该分享不需要提取码（页面已含 shareid），继续走 list
+                else:
+                    raise ProviderError(f"提取码校验失败：{msg}", detail=snippet(r.text))
             randsk = v.get("randsk") or ""
             if randsk:
                 s.set_cookie(self.name, "BDCLND", randsk)
@@ -137,6 +145,8 @@ class BaiduProvider(Provider):
                     "channel": "chunlei",
                     "app_id": "250528",
                     "clienttype": "0",
+                    # 根目录必须带 root=1，否则 list 返回 errno=2/-9
+                    "root": "1" if path == "/" else "0",
                 },
                 headers={"Referer": f"https://pan.baidu.com/s/{shareid}"},
             )

@@ -201,7 +201,8 @@ def cmd_transfer(args) -> int:
         elif not args.share:
             print("\n（加 --share 可顺便生成你自己的分享链接）")
     try:
-        save_cookies(args.cookie_file, session.cookies)
+        if session.cookies:  # 不要把空 jar 写回去，否则会清空已有凭据
+            save_cookies(args.cookie_file, session.cookies)
     except Exception:
         pass
     return rc
@@ -426,7 +427,8 @@ def cmd_resolve(args) -> int:
 
     # 顺手把可能新增的 cookie 落盘（有些 provider 会拿到 randsk 之类）
     try:
-        save_cookies(args.cookie_file, session.cookies)
+        if session.cookies:  # 不要把空 jar 写回去，否则会清空已有凭据
+            save_cookies(args.cookie_file, session.cookies)
     except Exception:
         pass
     return rc

@@ -5,6 +5,7 @@ from __future__ import annotations
 from .base import Ctx, Provider
 from .aliyun import AliyunProvider
 from .baidu import BaiduProvider
+from .baidudisk import BaiduDiskProvider
 from .lanzou import LanzouProvider
 from .pan115 import Pan115Provider
 from .pan123 import Pan123Provider
@@ -16,6 +17,7 @@ from .xunlei import XunleiProvider
 ALL: list[Provider] = [
     AliyunProvider(),
     BaiduProvider(),
+    BaiduDiskProvider(),
     Pan123Provider(),
     QuarkProvider(),
     UcProvider(),
